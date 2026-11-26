@@ -1,0 +1,261 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+
+*{
+   font-family: "Cairo", sans-serif; 
+  margin: 0;
+  padding: 0;  
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+} 
+
+
+header{
+    background-color: #f0f0f0;
+    width: 100%;
+    position: fixed;
+    z-index: 999;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 200px;
+    line-height: 1.3;
+}
+
+.logo{
+    text-decoration: none;
+    color: #3a6cf4;
+    text-transform: uppercase;
+    font-weight: 700;           
+    font-size: 1.8em;
+}
+
+.navigation a{
+   color: #3a6cf4;
+   text-decoration: none;
+   font-size: 1.1em;
+   font-weight: 500; 
+   padding-left: 30px;   
+}
+
+.navigation a:hover{
+    color: #601cfc;
+}
+
+section {
+  padding: 100px 200px;  
+}
+
+.main {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: url(image/my\ photo.jpeg);
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+    line-height: 1.3;
+}
+
+.main h2{
+    color: white;
+    font-size: 1.4em;
+    font-weight: 500;
+}
+
+.main span{
+    display: inline-block;
+    color: #4e9eff;
+    font-size: 2.3em;
+    font-weight: 600;
+} 
+
+.main h3{
+  color: white; 
+  font-size: 2em; 
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 10px;
+  margin-bottom: 30px;
+}
+
+.main-btn{
+    color: white;
+    background-color: #3a6cf4;
+    text-decoration: none;
+    font-size: 1.1em;
+    font-weight: 600;
+    display: inline-block;
+    padding: 0.9375em 2.178em;
+    letter-spacing: 1px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    transition: 0.7s ease;
+}
+
+.main-btn:hover{
+    background-color: #0a49f6;
+    transform: scale(1.1);
+}
+
+.social-icons a {
+    color: white;
+    font-size: 1.7em;
+    padding-right: 30px;
+    display: inline-block;
+    transition: 0.7s ease;
+}
+
+.social-icons a:hover {
+    transform: scale(1.1);
+}
+
+.social-icons i {
+    transition: 0.7s ease;
+}
+
+/* ألوان الأيقونات حسب كل موقع */
+.social-icons .fa-square-whatsapp { color: #25d366; }
+.social-icons .fa-square-facebook { color: #1877f2; }
+.social-icons .fa-tiktok          { color: #fe2c55; }
+
+/* لون أغمق شوية عند الهوفر */
+.social-icons a:hover .fa-square-whatsapp { color: #128c7e; }
+.social-icons a:hover .fa-square-facebook { color: #0a58c9; }
+.social-icons a:hover .fa-tiktok          { color: #d4153c; }
+
+/* ===== الموبايل: الكلام فوق، الشخص تحت في النص، والخلفية تملا الشاشة ===== */
+@media (max-width: 768px) {
+    header {
+        padding: 10px 20px;
+    }
+
+    .navigation a {
+        font-size: 0.95em;
+        padding-left: 15px;
+    }
+
+    section {
+        padding: 100px 20px;
+    }
+
+    .main {
+        position: relative;
+        align-items: flex-end;
+        justify-content: center;
+        background-color: #052a6e;
+        /* الخلفية = النص الشمال من الصورة (من غير الشخص) متمدد على الشاشة كلها */
+        background-size: 200% 100%;
+        background-position: 0 0;
+        background-repeat: no-repeat;
+        background-attachment: scroll;
+        /* مساحة للشخص تحت الكلام */
+        padding-bottom: calc(112.5vw - 8vw);
+    }
+
+    .main > div {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+    }
+
+    .social-icons a {
+        padding: 0 15px;
+    }
+
+    /* الشخص: النص اليمين من الصورة بنسبته الطبيعية، في آخر الشاشة */
+    .main::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        aspect-ratio: 800 / 900;
+        background: url(image/my\ photo.jpeg) no-repeat;
+        background-size: 200% 100%;
+        background-position: 100% 0;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 11%);
+        pointer-events: none;
+    }
+}
+
+.title{
+    display: flex;
+    justify-content: center;
+    color: #3a6cf4;
+    font-size: 2.2em;
+    font-weight: 800;
+    margin-bottom: 30px;
+}
+
+.content {
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+} 
+
+.card {
+    --c: #3a6cf4;
+    position: relative;
+    overflow: hidden;
+    background-color: white;
+    width: 15em;
+    border-top: 5px solid var(--c);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    border-radius: 14px;
+    padding: 22px 20px;
+    margin: 15px;
+    transition: 0.7s ease;
+}
+
+.card:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+/* لون كل لغة */
+.card:nth-child(1) { --c: #e44d26; } /* html */
+.card:nth-child(2) { --c: #1572b6; } /* css */
+.card:nth-child(3) { --c: #e6b800; } /* js */
+.card:nth-child(4) { --c: #777bb4; } /* php */
+.card:nth-child(5) { --c: #00758f; } /* sql */
+
+.icon {
+    width: 1.9em;
+    height: 1.9em;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.8em;
+    color: var(--c);
+    background-color: color-mix(in srgb, var(--c) 14%, white);
+    transition: 0.7s ease;
+}
+
+.card:hover .icon {
+    color: white;
+    background-color: var(--c);
+}
+
+.info {
+   text-align: center; 
+}
+
+.info h3{
+    color: var(--c);
+    font-size: 1.3em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 8px;
+}
+
+.info p {
+    color: #555;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
