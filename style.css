@@ -1,261 +1,538 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+/* ==========================================================
+   1) الخط والمتغيرات: كل الألوان والمقاسات في مكان واحد
+      لو عايز تغير لون الموقع كله غيره من هنا بس
+   ========================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap');
 
-*{
-   font-family: "Cairo", sans-serif; 
-  margin: 0;
-  padding: 0;  
-  box-sizing: border-box;
+:root {
+  --blue: #3a6cf4;        /* الأزرق الأساسي */
+  --blue-dark: #0a49f6;   /* الأزرق وقت الهوفر */
+  --violet: #601cfc;      /* البنفسجي للروابط */
+  --navy: #052a6e;        /* الكحلي بتاع الهيرو */
+  --ink: #000016;         /* الأسود الغامق بتاع المشاريع */
+  --paper: #f4f6fb;       /* خلفية الأقسام الفاتحة */
+  --text: #555;
+  --header-h: 64px;       /* ارتفاع الهيدر */
+  --gap: 24px;            /* المسافة بين الكروت */
+  --pad-x: 20px;          /* المسافة الجانبية للأقسام (بتكبر مع الشاشة) */
+  --max: 1200px;          /* أقصى عرض للمحتوى */
+  /* متغيرات الوضع الفاتح (الافتراضي) */
+  --accent: #3a6cf4;      /* لون العناوين والروابط */
+  --hover: #601cfc;       /* لون الهوفر */
+  --card: #fff;           /* خلفية الكروت */
+  --card-text: #222;      /* نص داخل كروت المشاريع */
+  --title: #111;          /* عناوين كروت المشاريع */
+  --projects-bg: #000016; /* خلفية قسم المشاريع */
+  --dir: 1;               /* اتجاه حركة العناوين (عربي = 1) */
+}
+/* لما اللغة إنجليزي الحركة تتعكس */
+[dir="ltr"] { --dir: -1; }
+
+/* ==== الوضع الليلي: بنغير المتغيرات بس والباقي بيتبعها ==== */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #7ea3ff;
+  --hover: #a98bff;
+  --paper: #0a0f1f;
+  --card: #141b33;
+  --card-text: #d9e0f5;
+  --title: #fff;
+  --text: #b5bfdc;
+  --projects-bg: #04060f;
+}
+
+/* ريسيت: نشيل الهوامش الافتراضية ونخلي الحجم يتحسب صح */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
   scroll-behavior: smooth;
-} 
-
-
-header{
-    background-color: #f0f0f0;
-    width: 100%;
-    position: fixed;
-    z-index: 999;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 200px;
-    line-height: 1.3;
+  scroll-padding-top: var(--header-h);   /* عشان الهيدر ميغطيش عنوان القسم لما ننط ليه */
+  -webkit-text-size-adjust: 100%;
 }
 
-.logo{
-    text-decoration: none;
-    color: #3a6cf4;
-    text-transform: uppercase;
-    font-weight: 700;           
-    font-size: 1.8em;
+body {
+  font-family: "Cairo", sans-serif;
+  background: var(--paper);
+  color: var(--text);
+  transition: background .4s, color .4s;
+  line-height: 1.6;
+  overflow-x: hidden;                    /* نمنع السكرول الأفقي */
 }
 
-.navigation a{
-   color: #3a6cf4;
-   text-decoration: none;
-   font-size: 1.1em;
-   font-weight: 500; 
-   padding-left: 30px;   
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; cursor: pointer; border: 0; }
+
+/* حلقة تركيز واضحة للي بيستخدم الكيبورد */
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+/* ==========================================================
+   1.5) مقدمة الدخول (2D): أشكال عايمة + دايرة بتترسم + عداد تحميل + ستارة بتتفتح
+   ========================================================== */
+.intro { display: none; }                         /* مخفية لحد ما الجافاسكريبت يفعّلها */
+.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 2000; overflow: hidden; cursor: pointer; }
+.intro-on body { overflow: hidden; }              /* نمنع السكرول وقت المقدمة */
+
+/* الستارة: 5 شرايح، الفردي بيطلع لفوق والزوجي بينزل لتحت */
+.intro-strips { position: absolute; inset: 0; display: flex; }
+.intro-strips i { flex: 0 0 calc(20% + 1px); margin-inline-end: -1px; background: var(--navy); transition: transform .9s cubic-bezier(.76, 0, .24, 1); }
+.intro-strips i:nth-child(even) { background: #04265f; }
+.intro.open .intro-strips i:nth-child(odd)  { transform: translateY(-101%); }
+.intro.open .intro-strips i:nth-child(even) { transform: translateY(101%); }
+.intro.open .intro-strips i:nth-child(2), .intro.open .intro-strips i:nth-child(4) { transition-delay: .08s; }
+.intro.open .intro-strips i:nth-child(3) { transition-delay: .16s; }
+.intro.open .intro-strips i:nth-child(5) { transition-delay: .24s; }
+
+/* المحتوى اللي في النص */
+.intro-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; transition: opacity .35s, transform .5s; }
+.intro.open .intro-center { opacity: 0; transform: scale(.92); }
+
+/* الأشكال العايمة */
+.intro-shapes b { position: absolute; color: #4e9eff; font-weight: 800; opacity: 0; animation: fadeIn .8s ease forwards, float 3.2s ease-in-out infinite alternate; }
+.intro-shapes .s1 { font-size: 2.6rem; top: 14%; right: 12%; animation-delay: .2s, 0s; }
+.intro-shapes .s2 { font-size: 2.2rem; bottom: 18%; left: 10%; animation-delay: .4s, .5s; }
+.intro-shapes .s3 { font-size: 1.8rem; top: 22%; left: 16%; animation-delay: .6s, 1s; }
+.intro-shapes .s4 { font-size: 3rem; bottom: 22%; right: 16%; animation-delay: .8s, .3s; }
+.intro-shapes .s5 { font-size: 1.5rem; top: 74%; left: 24%; animation-delay: 1s, .8s; }
+.intro-shapes u { position: absolute; border: 2px solid rgba(78, 158, 255, .35); opacity: 0; animation: fadeIn .8s ease forwards, spin 14s linear infinite; }
+.intro-shapes .o1 { width: 90px; height: 90px; border-radius: 50%; top: 8%; left: 30%; animation-delay: .3s, 0s; }
+.intro-shapes .o2 { width: 60px; height: 60px; bottom: 10%; right: 30%; animation-delay: .5s, 0s; }
+.intro-shapes .o3 { width: 120px; height: 120px; border-radius: 50%; border-style: dashed; bottom: 30%; left: 4%; animation-delay: .7s, 0s; animation-direction: normal, reverse; }
+
+/* الصورة والدايرة اللي بتترسم حواليها ونقطة بتلف */
+.intro-avatar { position: relative; width: 132px; height: 132px; }
+.intro-avatar svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.intro-avatar circle { fill: none; stroke: #4e9eff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 390; stroke-dashoffset: 390; animation: draw 1.2s .15s ease forwards; }
+/* رمز البرمجة </> : القوسين بيدخلوا من الجنبين والشرطة بتنزل، وبعدين بيلمع وهو بيحمّل */
+.intro-code { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace; font-weight: 800; font-size: 2.7rem; color: #fff; }
+.intro-code span { display: inline-block; opacity: 0; }
+.intro-code .br { color: #4e9eff; }
+.intro-code .l  { animation: inFromEnd .7s .35s cubic-bezier(.2, .8, .2, 1) forwards, glow 1.4s 1.2s ease-in-out infinite alternate; }
+.intro-code .r  { animation: inFromStart .7s .35s cubic-bezier(.2, .8, .2, 1) forwards, glow 1.4s 1.2s ease-in-out infinite alternate; }
+.intro-code .sl { transform: scale(0) rotate(-40deg); animation: popRot .6s .75s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+.orbit { position: absolute; inset: -16px; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .22); opacity: 0; animation: fadeIn .6s 1.2s forwards, spin 3s 1.2s linear infinite; }
+.orbit::before { content: ""; position: absolute; top: -5px; left: 50%; margin-left: -5px; width: 10px; height: 10px; border-radius: 50%; background: #4e9eff; box-shadow: 0 0 14px #4e9eff; }
+
+.intro-name, .intro-role { opacity: 0; transform: translateY(18px); animation: rise .7s ease forwards; }
+.intro-name { color: #fff; font-size: 1.9rem; font-weight: 800; margin-top: 16px; animation-delay: .85s; }
+.intro-role { color: #4e9eff; font-size: 1.1rem; font-weight: 600; animation-delay: 1.1s; }
+
+/* شريط التحميل وعداد النسبة */
+.intro-bar { width: min(260px, 70vw); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .15); overflow: hidden; margin-top: 10px; opacity: 0; animation: fadeIn .5s 1.2s forwards; }
+.intro-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), #4e9eff); border-radius: 4px; }
+.intro-meta { display: flex; justify-content: space-between; width: min(260px, 70vw); color: rgba(255, 255, 255, .7); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .8rem; opacity: 0; animation: fadeIn .5s 1.2s forwards; }
+.intro-skip { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, .45); font-size: .85rem; opacity: 0; animation: fadeIn .6s 1.2s forwards; transition: opacity .3s, transform .3s; }
+
+@keyframes draw   { to { stroke-dashoffset: 0; } }
+@keyframes pop    { to { transform: scale(1); } }
+@keyframes rise   { to { opacity: 1; transform: none; } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes inFromEnd   { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
+@keyframes inFromStart { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
+@keyframes popRot { to { opacity: 1; transform: none; } }
+@keyframes glow   { from { text-shadow: 0 0 4px rgba(78, 158, 255, .3); } to { text-shadow: 0 0 22px rgba(78, 158, 255, .95); } }
+@keyframes spin   { to { transform: rotate(360deg); } }
+@keyframes float  { from { transform: translateY(-10px); } to { transform: translateY(10px); } }
+
+/* ==========================================================
+   2) شريط التقدم ورسالة النت
+   ========================================================== */
+.progress {
+  position: fixed; top: 0; inset-inline-start: 0;   /* بيبدأ من أول الصفحة حسب اتجاه اللغة */
+  height: 3px; width: 0;
+  background: linear-gradient(270deg, var(--blue), var(--violet));
+  z-index: 1001;
 }
 
-.navigation a:hover{
-    color: #601cfc;
+.toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translate(-50%, 120px);     /* مستخبي تحت الشاشة */
+  background: #111; color: #fff;
+  padding: 10px 20px; border-radius: 30px;
+  font-size: .95rem; z-index: 1002;
+  transition: transform .5s ease;
+}
+.toast.show { transform: translate(-50%, 0); }   /* بيطلع لما نضيف كلاس show */
+
+/* ==========================================================
+   3) الهيدر والقايمة
+   ========================================================== */
+.header {
+  position: fixed; top: 0; right: 0; left: 0; z-index: 1000;
+  height: var(--header-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--pad-x);
+  padding-top: env(safe-area-inset-top);  /* مساحة النوتش في الآيفون */
+  background: transparent;
+  transition: background .4s, box-shadow .4s;
+}
+/* لما نسكرول بيبقى ليه خلفية زجاجية */
+.header.scrolled {
+  background: rgba(240, 240, 240, .92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, .1);
 }
 
-section {
-  padding: 100px 200px;  
+.logo { color: #fff; font-weight: 800; font-size: 1.5rem; transition: color .4s; }
+.header.scrolled .logo { color: var(--accent); }
+
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav a:not(.btn) {
+  color: #fff; font-weight: 500; font-size: 1.05rem;
+  position: relative; padding: 4px 0; transition: color .3s;
+}
+.header.scrolled .nav a { color: var(--accent); }
+/* خط صغير تحت الرابط النشط */
+.nav a::after {
+  content: ""; position: absolute; bottom: 0; inset-inline-start: 0;
+  width: 0; height: 2px; background: currentColor; transition: width .3s;
+}
+.nav a:hover::after, .nav a.active::after { width: 100%; }
+.nav a:hover { color: var(--hover); }
+
+/* زرار تثبيت التطبيق */
+.install-btn {
+  background: var(--blue); color: #fff;
+  padding: 8px 16px; border-radius: 30px;
+  font-weight: 600; font-size: .95rem;
+  transition: background .3s, transform .3s;
+}
+.install-btn:hover { background: var(--blue-dark); transform: scale(1.05); }
+.install-btn[hidden] { display: none; }
+
+/* زرار الهمبرجر: مخفي على الشاشات الكبيرة */
+.burger { display: none; background: none; width: 44px; height: 44px; position: relative; }
+.burger span {
+  position: absolute; right: 9px; width: 26px; height: 3px;
+  background: #fff; border-radius: 3px; transition: .35s;
+}
+.header.scrolled .burger span { background: var(--accent); }
+[data-theme="dark"] .header.scrolled { background: rgba(10, 15, 31, .92); }
+.burger span:nth-child(1) { top: 13px; }
+.burger span:nth-child(2) { top: 21px; }
+.burger span:nth-child(3) { top: 29px; }
+/* لما القايمة تتفتح بيتحول لعلامة X */
+.burger.open span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+.burger.open span:nth-child(2) { opacity: 0; }
+.burger.open span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
+
+/* أزرار اللغة والوضع الليلي: عايمة ثابتة في ركن الشاشة (تحت الشمال في العربي، تحت اليمين في الإنجليزي بسبب inset-inline) */
+.tools {
+  position: fixed; z-index: 900;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  inset-inline-start: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tool-btn {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 1.05rem; font-weight: 800;
+  color: #fff; background: var(--blue);
+  box-shadow: 0 6px 18px rgba(58, 108, 244, .45);
+  transition: transform .3s, background .3s;
+}
+.tool-btn:hover { transform: scale(1.12) rotate(-8deg); background: var(--blue-dark); }
+.tool-btn:active { transform: scale(.94); }
+/* القمر في الوضع الفاتح والشمس في الليلي */
+.ic-sun { display: none; }
+[data-theme="dark"] .ic-sun { display: block; }
+[data-theme="dark"] .ic-moon { display: none; }
+[data-theme="dark"] .tool-btn { background: #27325c; border: 1px solid var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+[data-theme="dark"] .tool-btn:hover { background: #34427a; }
+
+/* ==========================================================
+   4) الهيرو: أول حاجة بتظهر للزائر
+   ========================================================== */
+.hero {
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; align-items: center;
+  padding: calc(var(--header-h) + 40px) var(--pad-x) 60px;
+  background: var(--navy) url("image/my%20photo.jpeg") center top / cover fixed;
+  isolation: isolate;
+}
+/* طبقة غامقة فوق الصورة عشان الكلام يتقري بوضوح */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(5, 42, 110, .6), rgba(5, 42, 110, .2) 55%, transparent);
+}
+/* الكلام ناحية الشمال عشان الشخص اللي في الصورة ميتغطاش (مكان فيزيائي مش بيتأثر باللغة) */
+.hero-text { width: min(560px, 55%); margin-left: 0; margin-right: auto; }
+
+.hero h1 { color: #fff; font-size: 1.4rem; font-weight: 500; }
+.role {
+  display: inline-block; color: #4e9eff;
+  font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.3;
+}
+.hero h3 {
+  color: #fff; font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 700;
+  margin: 8px 0 28px;
 }
 
-.main {
-    width: 100%;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    background: url(image/my\ photo.jpeg);
-    background-size: cover;
-    background-position: center top;
-    background-attachment: fixed;
-    line-height: 1.3;
+/* الفقرة التعريفية تحت العنوان */
+.about { color: rgba(255,255,255,.88); max-width: 34em; font-size: 1.05rem; margin-bottom: 26px; }
+
+.btn {
+  display: inline-block; color: #fff; background: var(--blue);
+  font-weight: 600; font-size: 1.1rem;
+  padding: 14px 34px; border-radius: 15px; letter-spacing: 1px;
+  transition: .5s ease;
+}
+.btn:hover { background: var(--blue-dark); transform: scale(1.08); }
+
+/* صف أزرار الهيرو: زرار المشاريع وزرار التثبيت جنب بعض */
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+button.btn { font-family: inherit; border: 0; cursor: pointer; }
+/* زرار التثبيت: شفاف بإطار أبيض عشان يفرق عن الزرار الأساسي */
+.btn-install { background: rgba(255, 255, 255, .12); border: 2px solid rgba(255, 255, 255, .85) !important; backdrop-filter: blur(6px); }
+.btn-install:hover { background: #fff; color: var(--navy); }
+.btn-install i { margin-inline-end: 6px; }
+.btn-install[hidden], .install-btn[hidden] { display: none; }
+
+/* نافذة شرح التثبيت للآيفون: كارت صغير تحت الشاشة */
+.ios-hint { position: fixed; z-index: 1500; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 420px; margin-inline: auto; background: var(--card); color: var(--card-text); padding: 18px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); text-align: center; }
+.ios-hint[hidden] { display: none; }
+.ios-hint p { margin-bottom: 12px; font-weight: 600; }
+.ios-hint .btn { padding: 8px 28px; font-size: 1rem; }
+
+/* أيقونات السوشيال بألوان كل موقع */
+.social { margin-top: 26px; display: flex; gap: 22px; }
+.social a { font-size: 2rem; transition: transform .4s, color .4s; }
+.social a:hover { transform: scale(1.15) translateY(-3px); }
+.wa { color: #25d366; } .wa:hover { color: #128c7e; }
+.fb { color: #1877f2; } .fb:hover { color: #0a58c9; }
+.tt { color: #fe2c55; } .tt:hover { color: #d4153c; }
+
+/* ==========================================================
+   5) الأقسام العامة والعناوين
+   ========================================================== */
+.section { padding: 70px var(--pad-x); }
+.section > * { max-width: var(--max); margin-inline: auto; }
+
+.title {
+  text-align: center; color: var(--accent);
+  font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800;
+  margin-bottom: 40px; position: relative;
+}
+/* خط صغير تحت العنوان */
+.title::after {
+  content: ""; display: block; width: 60px; height: 4px;
+  background: var(--violet); border-radius: 4px; margin: 10px auto 0;
 }
 
-.main h2{
-    color: white;
-    font-size: 1.4em;
-    font-weight: 500;
-}
+/* الشبكة: بتتغير حسب الشاشة (تحت في الميديا كويري) */
+.grid { display: grid; gap: var(--gap); }
 
-.main span{
-    display: inline-block;
-    color: #4e9eff;
-    font-size: 2.3em;
-    font-weight: 600;
-} 
-
-.main h3{
-  color: white; 
-  font-size: 2em; 
-  font-weight: 700;
-  letter-spacing: 1px;
-  margin-top: 10px;
-  margin-bottom: 30px;
-}
-
-.main-btn{
-    color: white;
-    background-color: #3a6cf4;
-    text-decoration: none;
-    font-size: 1.1em;
-    font-weight: 600;
-    display: inline-block;
-    padding: 0.9375em 2.178em;
-    letter-spacing: 1px;
-    border-radius: 15px;
-    margin-bottom: 20px;
-    transition: 0.7s ease;
-}
-
-.main-btn:hover{
-    background-color: #0a49f6;
-    transform: scale(1.1);
-}
-
-.social-icons a {
-    color: white;
-    font-size: 1.7em;
-    padding-right: 30px;
-    display: inline-block;
-    transition: 0.7s ease;
-}
-
-.social-icons a:hover {
-    transform: scale(1.1);
-}
-
-.social-icons i {
-    transition: 0.7s ease;
-}
-
-/* ألوان الأيقونات حسب كل موقع */
-.social-icons .fa-square-whatsapp { color: #25d366; }
-.social-icons .fa-square-facebook { color: #1877f2; }
-.social-icons .fa-tiktok          { color: #fe2c55; }
-
-/* لون أغمق شوية عند الهوفر */
-.social-icons a:hover .fa-square-whatsapp { color: #128c7e; }
-.social-icons a:hover .fa-square-facebook { color: #0a58c9; }
-.social-icons a:hover .fa-tiktok          { color: #d4153c; }
-
-/* ===== الموبايل: الكلام فوق، الشخص تحت في النص، والخلفية تملا الشاشة ===== */
-@media (max-width: 768px) {
-    header {
-        padding: 10px 20px;
-    }
-
-    .navigation a {
-        font-size: 0.95em;
-        padding-left: 15px;
-    }
-
-    section {
-        padding: 100px 20px;
-    }
-
-    .main {
-        position: relative;
-        align-items: flex-end;
-        justify-content: center;
-        background-color: #052a6e;
-        /* الخلفية = النص الشمال من الصورة (من غير الشخص) متمدد على الشاشة كلها */
-        background-size: 200% 100%;
-        background-position: 0 0;
-        background-repeat: no-repeat;
-        background-attachment: scroll;
-        /* مساحة للشخص تحت الكلام */
-        padding-bottom: calc(112.5vw - 8vw);
-    }
-
-    .main > div {
-        position: relative;
-        z-index: 1;
-        text-align: center;
-    }
-
-    .social-icons a {
-        padding: 0 15px;
-    }
-
-    /* الشخص: النص اليمين من الصورة بنسبته الطبيعية، في آخر الشاشة */
-    .main::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        width: 100%;
-        aspect-ratio: 800 / 900;
-        background: url(image/my\ photo.jpeg) no-repeat;
-        background-size: 200% 100%;
-        background-position: 100% 0;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11%);
-        mask-image: linear-gradient(to bottom, transparent 0, #000 11%);
-        pointer-events: none;
-    }
-}
-
-.title{
-    display: flex;
-    justify-content: center;
-    color: #3a6cf4;
-    font-size: 2.2em;
-    font-weight: 800;
-    margin-bottom: 30px;
-}
-
-.content {
-    display: flex;
-    justify-content: center;
-    flex-direction: row;
-    flex-wrap: wrap;
-} 
-
+/* ==========================================================
+   6) كروت اللغات والتواصل
+   ========================================================== */
 .card {
-    --c: #3a6cf4;
-    position: relative;
-    overflow: hidden;
-    background-color: white;
-    width: 15em;
-    border-top: 5px solid var(--c);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-    border-radius: 14px;
-    padding: 22px 20px;
-    margin: 15px;
-    transition: 0.7s ease;
+  --c: var(--blue);   /* لون الكارت، بيتغير لكل لغة تحت */
+  display: block; background: var(--card); text-align: center;
+  border-top: 5px solid var(--c); border-radius: 14px;
+  padding: 24px 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .1);
+  transition: transform .5s ease, box-shadow .5s ease, background .4s;
 }
-
-.card:hover {
-    transform: scale(1.08);
-    box-shadow: 0 12px 30px color-mix(in srgb, var(--c) 45%, transparent);
-}
+.card:hover { transform: translateY(-10px) scale(1.05); box-shadow: 0 14px 30px color-mix(in srgb, var(--c) 40%, transparent); }
 
 /* لون كل لغة */
-.card:nth-child(1) { --c: #e44d26; } /* html */
-.card:nth-child(2) { --c: #1572b6; } /* css */
-.card:nth-child(3) { --c: #e6b800; } /* js */
-.card:nth-child(4) { --c: #777bb4; } /* php */
-.card:nth-child(5) { --c: #00758f; } /* sql */
+.skills .card:nth-child(1) { --c: #e44d26; }  /* html */
+.skills .card:nth-child(2) { --c: #1572b6; }  /* css */
+.skills .card:nth-child(3) { --c: #e6b800; }  /* js */
+.skills .card:nth-child(4) { --c: #777bb4; }  /* php */
+.skills .card:nth-child(5) { --c: #00758f; }  /* sql */
+/* ألوان أفتح في الوضع الليلي عشان تتقري كويس */
+[data-theme="dark"] .skills .card:nth-child(2) { --c: #3b9be0; }
+[data-theme="dark"] .skills .card:nth-child(4) { --c: #9a9ee0; }
+[data-theme="dark"] .skills .card:nth-child(5) { --c: #2bb3d1; }
 
 .icon {
-    width: 1.9em;
-    height: 1.9em;
-    margin: 0 auto 12px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.8em;
-    color: var(--c);
-    background-color: color-mix(in srgb, var(--c) 14%, white);
-    transition: 0.7s ease;
+  width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 2.2rem;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card));
+  transition: .5s ease;
+}
+.card:hover .icon { color: #fff; background: var(--c); transform: rotate(-8deg); }
+.card h3 { color: var(--c); font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+.card p { font-size: .95rem; line-height: 1.5; word-break: break-word; }
+
+/* ==========================================================
+   7) قسم المشاريع (خلفية غامقة)
+   ========================================================== */
+.projects { background: var(--projects-bg); transition: background .4s; }
+.projects .title { color: #fff; }
+
+.project {
+  background: var(--card); border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform .5s ease, box-shadow .5s ease;
+}
+.project:hover { transform: translateY(-10px) scale(1.04); box-shadow: 0 16px 40px rgba(58, 108, 244, .35); }
+
+.project-image { overflow: hidden; aspect-ratio: 16 / 10; background: #dde3f3; }
+.project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+.project:hover .project-image img { transform: scale(1.08); }   /* الصورة تكبر جوه إطارها */
+
+.project-info { padding: 16px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 12px; }
+.project-category { font-size: .9rem; color: var(--card-text); }
+.project-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; color: var(--title); }
+.more {
+  color: #fff; background: var(--blue); font-size: .85rem; font-weight: 600;
+  padding: 6px 14px; border-radius: 20px; white-space: nowrap; transition: background .3s;
+}
+.more:hover { background: var(--violet); }
+
+/* ==========================================================
+   8) الفوتر
+   ========================================================== */
+.footer {
+  text-align: center; padding: 20px var(--pad-x);
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  background: var(--navy); color: #cfd9f5; font-size: .9rem;
 }
 
-.card:hover .icon {
-    color: white;
-    background-color: var(--c);
+/* ==========================================================
+   9) الأنيميشن: الظهور التدريجي مع السكرول
+      الكلاس js بيتضاف من الجافاسكريبت، فلو الجافا اتعطل الكلام يفضل ظاهر
+   ========================================================== */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: var(--delay, 0ms);   /* التأخير بييجي من data-d في الـ HTML */
+}
+/* العناوين تطلع من اليمين */
+.js .title.reveal { transform: translateX(calc(60px * var(--dir))); }
+/* كروت المشاريع تكبر من صغير شوية */
+.js .project.reveal { transform: translateY(40px) scale(.94); }
+/* لما العنصر يوصل لمجال الرؤية بيتضاف عليه visible */
+.js .reveal.visible { opacity: 1; transform: none; }
+
+/* بعد ما العنصر يخلّص ظهوره بيتضاف عليه done من الجافاسكريبت.
+   السبب: كلاس visible كان أقوى من الهوفر وبيلغي حركته، وكمان التأخير القديم كان بيبطّأ الهوفر.
+   هنا بنشيل التأخير ونرجّع للهوفر قوته (السيليكتور أطول عشان يكسب) */
+.js .reveal.done { transition: transform .5s ease, box-shadow .5s ease; transition-delay: 0ms; }
+.js .card.done:hover { transform: translateY(-10px) scale(1.05); }
+.js .project.done:hover { transform: translateY(-10px) scale(1.04); }
+
+/* لو الجهاز مظبوط على تقليل الحركة نلغي الأنيميشن */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  * { animation: none !important; }
 }
 
-.info {
-   text-align: center; 
+/* ==========================================================
+   10) المقاسات: كل مقاس ليه تصميمه
+   ========================================================== */
+
+/* ---------- شاشات كبيرة جدا (تلفزيون / مونيتور ضخم) 1600+ ---------- */
+@media (min-width: 1600px) {
+  :root { --max: 1440px; --pad-x: 40px; --gap: 32px; --header-h: 76px; }
+  html { font-size: 112.5%; }              /* نكبر كل الخطوط شوية */
+  .skills-grid { grid-template-columns: repeat(5, 1fr); }
+  .projects-grid { grid-template-columns: repeat(3, 1fr); }
+  .contact-grid { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; }
 }
 
-.info h3{
-    color: var(--c);
-    font-size: 1.3em;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 8px;
+/* ---------- لاب توب ودسكتوب 1024 → 1599 ---------- */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  :root { --pad-x: 60px; }
+  .skills-grid { grid-template-columns: repeat(5, 1fr); }      /* 5 كروت جنب بعض */
+  .projects-grid { grid-template-columns: repeat(3, 1fr); }    /* 3 مشاريع في الصف */
+  .contact-grid { grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; }
 }
 
-.info p {
-    color: #555;
-    font-size: 0.95em;
-    line-height: 1.5;
+/* ---------- تابلت 600 → 1023: قايمة همبرجر + شبكة من عمودين ---------- */
+@media (max-width: 1023px) {
+  .burger { display: block; }
+
+  /* القايمة بتبقى لوحة تنزل من تحت الهيدر */
+  .nav {
+    position: fixed; top: var(--header-h); right: 0; left: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    background: rgba(5, 42, 110, .97); backdrop-filter: blur(12px);
+    max-height: 0; overflow: hidden; opacity: 0;   /* مقفولة */
+    transition: max-height .5s ease, opacity .4s ease;
+  }
+  .nav.open { max-height: 80vh; opacity: 1; }      /* مفتوحة */
+  .nav a:not(.btn), .header.scrolled .nav a {
+    color: #fff; padding: 16px var(--pad-x); font-size: 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+  }
+  .nav a::after { display: none; }
+  .install-btn { margin: 16px var(--pad-x); padding: 12px; }
+
+  .hero { background-attachment: scroll; }          /* fixed بتعمل مشاكل في الموبايل */
+  .skills-grid { grid-template-columns: repeat(2, 1fr); }
+  .skills-grid .card:last-child { grid-column: 1 / -1; max-width: 340px; width: 100%; margin-inline: auto; } /* الكارت الخامس في النص */
+  .projects-grid { grid-template-columns: repeat(2, 1fr); }
+  .contact-grid { grid-template-columns: repeat(2, 1fr); }
+  :root { --pad-x: 32px; }
+}
+
+/* ---------- الهيرو المتكدس (الكلام فوق والشخص تحت): موبايل + تابلت طولي ---------- */
+@media (max-width: 599px), (max-width: 1023px) and (orientation: portrait) {
+  .hero {
+    align-items: flex-start;
+    text-align: center;
+    background-color: var(--navy);
+    /* الخلفية = نص الصورة الشمال (من غير الشخص) ممدود على الشاشة */
+    background-size: 200% 100%;
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    /* مساحة تحت الكلام عشان الشخص ياخد مكانه */
+    padding-bottom: calc(112.5vw - 8vw);
+  }
+  .hero::before { background: linear-gradient(180deg, rgba(5, 42, 110, .55), transparent 70%); }
+
+  /* الشخص: نص الصورة اليمين بنسبته الطبيعية في آخر الشاشة */
+  .hero::after {
+    content: ""; position: absolute; left: 0; bottom: 0; z-index: -1;
+    width: 100%; aspect-ratio: 800 / 900;
+    background: url("image/my%20photo.jpeg") no-repeat;
+    background-size: 200% 100%; background-position: 100% 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 11%);
+    pointer-events: none;
+  }
+  .social, .hero-actions { justify-content: center; }
+  .about { margin-inline: auto; font-size: .98rem; }
+  .hero-text { width: 100%; max-width: 620px; margin: 0 auto; }
+}
+
+/* ---------- موبايل 599 وأقل: الكلام فوق والشخص تحت ---------- */
+@media (max-width: 599px) {
+  :root { --pad-x: 18px; --gap: 16px; }
+
+
+  /* عمود واحد، والكارت شكله أفقي: الأيقونة جنب الكلام */
+  .skills-grid, .projects-grid, .contact-grid { grid-template-columns: 1fr; }
+  .skills-grid .card:last-child { max-width: none; }
+  .card { display: grid; grid-template-columns: 60px 1fr; column-gap: 16px; align-items: center; text-align: start; padding: 16px; border-top-width: 0; border-inline-start: 5px solid var(--c); }
+  .card .icon { margin: 0; width: 60px; height: 60px; font-size: 1.7rem; grid-row: span 2; }
+  .card h3 { font-size: 1.15rem; }
+  .card > :not(.icon) { min-width: 0; grid-column: 2; }
+  .card p { overflow-wrap: anywhere; }
+  .section { padding: 56px var(--pad-x); }
+  .tools { inset-inline-start: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
+  .tool-btn { width: 42px; height: 42px; font-size: .95rem; }
+}
+
+/* ---------- موبايلات صغيرة جدا 360 وأقل ---------- */
+@media (max-width: 360px) {
+  .logo { font-size: 1.25rem; }
+  .btn { padding: 12px 24px; }
+  .project-title { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- لما الموبايل يتقلب أفقي (الارتفاع قصير) ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { min-height: auto; padding-top: calc(var(--header-h) + 20px); }
+}
+
+/* ---------- لما التطبيق يشتغل مثبت (زي تطبيق مستقل) ---------- */
+@media (display-mode: standalone) {
+  .js-install { display: none !important; }   /* مفيش داعي للزرار لو متثبت */
 }
