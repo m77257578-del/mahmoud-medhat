@@ -63,5 +63,8 @@ window.I18N_EN = {
   'الإنترنت رجع': 'Back online',
   'تم تثبيت التطبيق': 'App installed',
   'لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»': 'To install on iPhone: tap the Share button, then "Add to Home Screen"',
-  'فهمت': 'Got it'
+  'فهمت': 'Got it',
+  'لتثبيت التطبيق: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»': 'To install: open the browser menu (⋮), then choose "Install app" or "Add to Home screen"',
+  'لتثبيت التطبيق: اضغط أيقونة التثبيت في شريط العنوان أعلى المتصفح، أو من قائمة المتصفح اختر «تثبيت»': 'To install: click the install icon in the address bar, or choose "Install" from the browser menu',
+  'لو كنت ثبّتّه قبل كده افتحه من الشاشة الرئيسية أو من قائمة التطبيقات.': 'If you already installed it, open it from your home screen or apps list.'
 };

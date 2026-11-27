@@ -4,11 +4,11 @@
    ========================================================== */
 
 // لما تعدل في الموقع غيّر الرقم (v4 ← v5) عشان الناس تاخد النسخة الجديدة
-const CACHE = 'mahmoud-v8';
+const CACHE = 'mahmoud-v9';
 
 // ملفات الموقع نفسه
 const CORE = [
-  './', './index.html', './style.css', './script.js', './i18n.js', './manifest.json',
+  './', './style.css', './script.js', './i18n.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './image/my%20photo.jpeg', './image/quran.jpeg', './image/web.jpeg',
   './image/class.jpeg', './image/code.jpeg', './image/study.jpeg', './image/science.jpeg'
@@ -63,15 +63,23 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   // فتح صفحة: النت الأول (عشان التحديثات)، ولو مفيش نت نجيب الصفحة المحفوظة
+  // ملحوظة: الرد اللي جاي من تحويل (redirect) مينفعش نرجعه للمتصفح من الكاش، فبنتجنب نخزنه
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('./index.html', copy));
+          if (res.ok && !res.redirected) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('./', copy));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        .catch(async () => {
+          const r = await caches.match('./', { ignoreSearch: true });
+          if (!r) return Response.error();
+          // نعمل نسخة نضيفة من الرد عشان نضمن إنها مش معلّمة كـ redirected
+          return r.redirected ? new Response(await r.blob(), { status: 200, headers: r.headers }) : r;
+        })
     );
     return;
   }

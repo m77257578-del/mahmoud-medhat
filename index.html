@@ -44,7 +44,7 @@
   </script>
 
   <!-- التطبيق: المانيفست ولون الشريط وإعدادات الآيفون -->
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
   <meta name="theme-color" content="#052a6e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -98,7 +98,7 @@
       <a href="#skills">اللغات</a>
       <a href="#projects">المشاريع</a>
       <a href="#contact">تواصل معي</a>
-      <button class="install-btn js-install" hidden><i class="fa-solid fa-download"></i> ثبّت التطبيق</button>
+      <button class="install-btn js-install"><i class="fa-solid fa-download"></i> ثبّت التطبيق</button>
     </nav>
 
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-expanded="false" aria-controls="nav">
@@ -117,8 +117,8 @@
         <p class="about reveal" data-d="300">أنا محمود مدحت، الطالب المصري ومطور الويب. بصمم وببرمج مواقع وتطبيقات بـ HTML وCSS وJavaScript وPHP وSQL، وده معرض مشاريعي.</p>
         <div class="hero-actions reveal" data-d="360">
           <a href="#projects" class="btn">شاهد مشاريعي</a>
-          <!-- زرار التثبيت المباشر: مخفي لحد ما التثبيت يبقى متاح، وبيختفي بعد التثبيت -->
-          <button type="button" class="btn btn-install js-install" hidden><i class="fa-solid fa-download"></i> ثبّت التطبيق</button>
+          <!-- زرار التثبيت المباشر: بيظهر دايما، وبيختفي بعد التثبيت -->
+          <button type="button" class="btn btn-install js-install"><i class="fa-solid fa-download"></i> ثبّت التطبيق</button>
         </div>
         <div class="social reveal" data-d="480">
           <a href="https://wa.me/201040630335" aria-label="واتساب" class="wa"><i class="fa-brands fa-square-whatsapp"></i></a>
@@ -255,7 +255,7 @@
 
   <!-- شرح التثبيت للآيفون (سفاري مفيهوش زرار تثبيت مباشر) -->
   <div class="ios-hint" id="iosHint" role="dialog" hidden>
-    <p>لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»</p>
+    <p id="iosText">لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»</p>
     <button type="button" id="iosClose" class="btn">فهمت</button>
   </div>
 

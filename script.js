@@ -259,27 +259,40 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const showInstall = () => installBtns.forEach(b => (b.hidden = false));
 const hideInstall = () => installBtns.forEach(b => (b.hidden = true));
 
-if (isStandalone) {
-  hideInstall();                                              // متثبت خلاص: مفيش زرار
-} else if (isIOS) {
-  showInstall();                                              // الآيفون: نظهر الزرار ويفتح الشرح
-}
+// علامة "اتثبّت" في الجهاز: عشان الزرار ميرجعش يظهر كل مرة بعد التثبيت
+const getFlag = () => { try { return localStorage.getItem('appInstalled') === '1'; } catch (e) { return false; } };
+const setFlag = (v) => { try { v ? localStorage.setItem('appInstalled', '1') : localStorage.removeItem('appInstalled'); } catch (e) {} };
 
-// المتصفح بيبعت الحدث ده لما التثبيت يبقى متاح (أندرويد وكروم على الكمبيوتر)
+// الزرار بيظهر دايما (إلا لو متثبت)، عشان لو المتصفح مبعتش حدث التثبيت نشرح الخطوات يدوي
+if (isStandalone || getFlag()) hideInstall(); else showInstall();
+
+// المتصفح بيبعت الحدث ده لما التثبيت يبقى متاح (أندرويد وكروم/إيدج على الكمبيوتر)
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();             // نمنع الشريط الافتراضي بتاع المتصفح
   deferredPrompt = e;
+  setFlag(false);                 // الحدث ده معناه إنه مش متثبت دلوقتي
   if (!isStandalone) showInstall();
 });
+
+// رسالة الشرح المناسبة لنوع الجهاز (لو التثبيت المباشر مش متاح)
+function manualHint() {
+  const msg = isIOS
+    ? 'لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»'
+    : /android/i.test(navigator.userAgent)
+      ? 'لتثبيت التطبيق: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»'
+      : 'لتثبيت التطبيق: اضغط أيقونة التثبيت في شريط العنوان أعلى المتصفح، أو من قائمة المتصفح اختر «تثبيت»';
+  $('#iosText').textContent = t(msg) + (isIOS ? '' : ' ' + t('لو كنت ثبّتّه قبل كده افتحه من الشاشة الرئيسية أو من قائمة التطبيقات.'));
+  iosHint.hidden = false;
+}
 
 installBtns.forEach(btn => btn.addEventListener('click', async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();                                  // نفتح نافذة التثبيت مباشرة
     const choice = await deferredPrompt.userChoice;
     deferredPrompt = null;
-    if (choice.outcome === 'accepted') hideInstall();         // وافق: نخفي الزرار
-  } else if (isIOS) {
-    iosHint.hidden = false;                                   // آيفون: نشرح الخطوات
+    if (choice.outcome === 'accepted') { setFlag(true); hideInstall(); }   // وافق: نخفي الزرار
+  } else {
+    manualHint();                                             // مفيش تثبيت مباشر: نشرح الخطوات
   }
 }));
 $('#iosClose').addEventListener('click', () => (iosHint.hidden = true));
@@ -287,6 +300,7 @@ $('#iosClose').addEventListener('click', () => (iosHint.hidden = true));
 // بعد ما التطبيق يتثبت (من أي طريقة) نخفي الزراير ونقول للمستخدم
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
+  setFlag(true);
   hideInstall();
   iosHint.hidden = true;
   showToast(t('تم تثبيت التطبيق'));
